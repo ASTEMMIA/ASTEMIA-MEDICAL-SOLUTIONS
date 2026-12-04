@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from astemia.adapters.db.models import (
     CarePlan,
     Encounter,
+    LegitimateRelationship,
     OrganisationSite,
     Practitioner,
     Task,
@@ -117,6 +118,36 @@ def case_out(session: Session, case: TheatreCase, theatre_id: uuid.UUID) -> Thea
         handover_note=case.handover_note,
         tasks=list(tasks),
     )
+
+
+def _surgeon_cares_for(u: Unit, case: TheatreCase) -> None:
+    """The booked surgeon cares for the patient for this visit, as the named
+    clinician does on admission: acting on a case needs that relationship."""
+    held = u.session.execute(
+        select(LegitimateRelationship.id).where(
+            LegitimateRelationship.tenant_id == case.tenant_id,
+            LegitimateRelationship.patient_id == case.patient_id,
+            LegitimateRelationship.practitioner_id == case.surgeon_id,
+            LegitimateRelationship.encounter_id == case.encounter_id,
+            LegitimateRelationship.end_at.is_(None),
+        )
+    ).first()
+    if held is None:
+        u.session.add(
+            LegitimateRelationship(
+                tenant_id=case.tenant_id,
+                id=new_id(),
+                recorded_at=u.ctx.now,
+                author_id=u.ctx.principal.practitioner_id,
+                patient_id=case.patient_id,
+                practitioner_id=case.surgeon_id,
+                encounter_id=case.encounter_id,
+                start_at=u.ctx.now,
+                creation_reason_code="theatre_surgeon",
+                created_by_id=u.ctx.principal.practitioner_id,
+            )
+        )
+        u.session.flush()
 
 
 class Theatres:
@@ -431,6 +462,7 @@ class Theatres:
             )
             u.session.add(case)
             u.session.flush()
+            _surgeon_cares_for(u, case)
             decision = u.authorize("theatre:book", patient_id=encounter.patient_id)
             event = u.emit(
                 EventType.THEATRE_CASE_BOOKED,
