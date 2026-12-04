@@ -789,14 +789,15 @@ export type OccupancyOut = {
   bed_code: string;
   ward_id: string;
   ward_code: string;
-  encounter_id: string;
-  patient_id: string;
+  encounter_id: string | null;
+  patient_id: string | null;
   start_at: string;
   end_at: string | null;
   end_reason: EndReason | null;
   isolation: boolean;
   reason: string | null;
   previous_id: string | null;
+  restricted?: boolean;
 };
 
 export type OrderOut = {

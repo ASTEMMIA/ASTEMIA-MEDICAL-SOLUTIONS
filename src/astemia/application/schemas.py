@@ -1260,14 +1260,17 @@ class OccupancyOut(BaseModel):
     bed_code: str
     ward_id: uuid.UUID
     ward_code: str
-    encounter_id: uuid.UUID
-    patient_id: uuid.UUID
+    # None on the bed board when the caller does not care for the patient or the
+    # visit is a sensitive one they may not see (restricted is then true).
+    encounter_id: uuid.UUID | None
+    patient_id: uuid.UUID | None
     start_at: datetime
     end_at: datetime | None
     end_reason: EndReason | None
     isolation: bool
     reason: str | None
     previous_id: uuid.UUID | None
+    restricted: bool = False
 
 
 class BedOut(BaseModel):
