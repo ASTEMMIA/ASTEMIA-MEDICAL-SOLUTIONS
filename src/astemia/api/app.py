@@ -940,23 +940,23 @@ def create_app(
     # The same scoped, masked and audited chart read as the staff API, shaped
     # as FHIR resources for partner systems acting for a signed-in user.
 
-    def fhir_json(body: dict[str, Any]) -> JSONResponse:
-        return JSONResponse(content=body, media_type=fhir.MEDIA_TYPE)
+    def fhir_json(body: dict[str, Any]) -> Response:
+        return Response(content=fhir.dumps(body), media_type=fhir.MEDIA_TYPE)
 
     def fhir_base(request: Request) -> str:
         return str(request.base_url).rstrip("/") + FHIR
 
     @app.get(f"{FHIR}/metadata", response_class=JSONResponse)
-    def fhir_metadata(request: Request) -> JSONResponse:
+    def fhir_metadata(request: Request) -> Response:
         return fhir_json(fhir.capability_statement(fhir_base(request)))
 
     @app.get(f"{FHIR}/Patient/{{patient_id}}", response_class=JSONResponse)
-    def fhir_patient(patient_id: uuid.UUID, ctx: Ctx) -> JSONResponse:
+    def fhir_patient(patient_id: uuid.UUID, ctx: Ctx) -> Response:
         chart = queries.chart(ctx, patient_id)
         return fhir_json(fhir.patient(chart.patient, chart.masked_fields))
 
-    def fhir_search(kind: str) -> Callable[..., JSONResponse]:
-        def search(request: Request, ctx: Ctx, patient: str | None = None) -> JSONResponse:
+    def fhir_search(kind: str) -> Callable[..., Response]:
+        def search(request: Request, ctx: Ctx, patient: str | None = None) -> Response:
             ref = (patient or "").removeprefix("Patient/")
             try:
                 patient_id = uuid.UUID(ref)

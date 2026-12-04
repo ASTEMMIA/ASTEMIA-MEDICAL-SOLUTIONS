@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import update
 from sqlalchemy.orm import Session, sessionmaker
 
-from astemia.adapters.db.models import DiagnosticReport, ServiceRequest
+from astemia.adapters.db.models import DiagnosticReport, Patient, ServiceRequest
 from tests.conftest import Api
 from tests.e2e.test_api03_vertical_slice import admit, order, register, release
 
@@ -45,7 +45,7 @@ def test_the_capability_statement_says_what_is_served(api: Api) -> None:
     assert kinds == ["Patient", "Encounter", "ServiceRequest", "DiagnosticReport", "Observation"]
 
 
-def test_a_patient_and_their_records_read_as_fhir(api: Api) -> None:
+def test_a_patient_and_their_records_read_as_fhir(api: Api, factory: sessionmaker[Session]) -> None:
     pid = register(api)
     enc = admit(api, pid)
     o = order(api, pid, enc["id"])
@@ -74,7 +74,8 @@ def test_a_patient_and_their_records_read_as_fhir(api: Api) -> None:
                     "value_type": "quantity",
                     "quantity": "90",
                     "unit": "umol/L",
-                    "ref_high": "110",
+                    # More digits than a float holds: FHIR must send it as recorded.
+                    "ref_high": "110000000000.000001",
                 },
                 {
                     "code_system": "http://loinc.org",
@@ -135,6 +136,16 @@ def test_a_patient_and_their_records_read_as_fhir(api: Api) -> None:
     assert culture["valueCodeableConcept"]["coding"][0]["code"] == "264868006"
     assert "referenceRange" not in culture and "interpretation" not in culture
     assert comment["valueString"] == "Slightly haemolysed"
+    raw = read(api, "clinician", f"Observation?patient=Patient/{pid}").content
+    assert b'"high":{"value":110000000000.000001,' in raw
+    assert b'"value":6.1,' in raw
+
+    # A birth date known only to the year is sent as the year.
+    with factory() as s, s.begin():
+        s.execute(
+            update(Patient).where(Patient.id == uuid.UUID(pid)).values(birth_date_precision="year")
+        )
+    assert read(api, "clinician", f"Patient/{pid}").json()["birthDate"] == "1984"
 
 
 def test_a_narrative_report_carries_its_text_and_a_discharge_ends_the_period(
