@@ -109,6 +109,8 @@ def seed_dev(
             "advocate": ("Patient Advocate One", ["patient_advocate"]),
             "privacy": ("Privacy Officer One", ["privacy_officer"]),
             "scheduler": ("Scheduler One", ["scheduler"]),
+            "radiologist": ("Dr Radiologist One", ["radiologist"]),
+            "radiographer": ("Radiographer One", ["radiographer"]),
         }
         for subject, (name, roles) in people.items():
             pid = party("person")
