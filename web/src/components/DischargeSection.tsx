@@ -27,18 +27,29 @@ const KINDS: [OutstandingKind, string][] = [
  */
 export function DischargeSection({ chart, onChange }: { chart: ChartOut; onChange: () => void }) {
   const { can } = useSession();
+  // Kept here, not in the visit: once a visit is discharged it leaves the open list
+  // when the chart reloads, and the confirmation must outlive it.
+  const [discharged, setDischarged] = useState<string | null>(null);
   const open = chart.encounters.filter((e) => e.state === "in_progress");
-  if (!open.length || chart.access_basis === "emergency_grant" || !can("note:write", "discharge:sign")) return null;
+  if ((!open.length && !discharged) || chart.access_basis === "emergency_grant" || !can("note:write", "discharge:sign")) return null;
   return (
     <Section title="Discharge">
+      {discharged && <Notice kind="success">{discharged}</Notice>}
       {open.map((e) => (
-        <VisitDischarge key={e.id} encounter={e} onChange={onChange} />
+        <VisitDischarge
+          key={e.id}
+          encounter={e}
+          onDischarged={(m) => {
+            setDischarged(m);
+            onChange();
+          }}
+        />
       ))}
     </Section>
   );
 }
 
-function VisitDischarge({ encounter, onChange }: { encounter: EncounterOut; onChange: () => void }) {
+function VisitDischarge({ encounter, onDischarged }: { encounter: EncounterOut; onDischarged: (message: string) => void }) {
   const { can } = useSession();
   const summary = useLoad<DischargeSummaryOut>(`/v1/encounters/${encounter.id}/discharge-summary`);
   const none = summary.error instanceof ApiError && summary.error.status === 404;
@@ -77,8 +88,7 @@ function VisitDischarge({ encounter, onChange }: { encounter: EncounterOut; onCh
           onCancel={() => setSigning(false)}
           onDone={(m) => {
             setSigning(false);
-            setNews(m);
-            onChange();
+            onDischarged(m);
           }}
         />
       ) : (
