@@ -110,7 +110,32 @@ def test_a_transfer_closes_the_old_bed_and_discharge_closes_the_last(
     assert (placed.json()["bed_code"], placed.json()["ward_code"]) == ("W1-1", "W1")
     board = api.get("nurse", "/v1/wards").json()[0]
     assert (board["available"], board["occupied"]) == (1, 1)
-    assert board["beds"][0]["occupancy"]["patient_id"] == pid
+    # Who is in the bed is for the patient's care team only.
+    hidden = board["beds"][0]["occupancy"]
+    assert hidden["restricted"] is True
+    assert (hidden["patient_id"], hidden["encounter_id"], hidden["reason"]) == (None, None, None)
+    assert api.get("admin", "/v1/wards").json()[0]["beds"][0]["occupancy"]["restricted"] is True
+    nurse_cares_for(api, factory, pid)
+    shown = api.get("nurse", "/v1/wards").json()[0]["beds"][0]["occupancy"]
+    assert (shown["patient_id"], shown["reason"], shown["restricted"]) == (
+        pid,
+        "Admitted from ED",
+        False,
+    )
+    # A sensitive visit stays hidden from carers not cleared for its category.
+    with factory() as s, s.begin():
+        s.execute(
+            update(Encounter)
+            .where(Encounter.id == uuid.UUID(enc["id"]))
+            .values(sensitivity="mental_health")
+        )
+    assert api.get("nurse", "/v1/wards").json()[0]["beds"][0]["occupancy"]["restricted"] is True
+    with factory() as s, s.begin():
+        s.execute(
+            update(Encounter)
+            .where(Encounter.id == uuid.UUID(enc["id"]))
+            .values(sensitivity="normal")
+        )
 
     # Assigning again is refused: a second bed is a transfer.
     assert code(assign(api, enc, second, version=2)) == (409, "already_in_bed")

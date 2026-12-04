@@ -105,10 +105,36 @@ class Beds:
 
     # -- set-up -------------------------------------------------------------------
 
-    def _ward_out(self, session: Session, ward: Ward) -> WardOut:
-        return self._board(session, [ward])[0]
+    def _ward_out(self, session: Session, ctx: RequestContext, ward: Ward) -> WardOut:
+        return self._board(session, ctx, [ward])[0]
 
-    def _board(self, session: Session, wards: list[Ward]) -> list[WardOut]:
+    def _visible(self, session: Session, ctx: RequestContext, row: BedOccupancy) -> bool:
+        """Who is in a bed is shown only to the patient's care team, and a
+        sensitive visit only to those cleared for its category. Everyone with
+        the board sees that the bed is taken and whether it is isolating."""
+        decision = self.policy.decide(session, ctx, "chart:read", patient_id=row.patient_id)
+        if not decision.allowed:
+            return False
+        sensitivity = session.execute(
+            select(Encounter.sensitivity).where(
+                Encounter.tenant_id == row.tenant_id, Encounter.id == row.encounter_id
+            )
+        ).scalar_one()
+        return sensitivity == Sensitivity.NORMAL or (
+            f"sensitivity:{sensitivity}" not in decision.masks
+        )
+
+    def _occupancy(
+        self, session: Session, ctx: RequestContext, row: BedOccupancy, bed: Bed, ward: Ward
+    ) -> OccupancyOut:
+        out = occupancy_out(row, bed, ward)
+        if self._visible(session, ctx, row):
+            return out
+        return out.model_copy(
+            update={"encounter_id": None, "patient_id": None, "reason": None, "restricted": True}
+        )
+
+    def _board(self, session: Session, ctx: RequestContext, wards: list[Ward]) -> list[WardOut]:
         tid = wards[0].tenant_id if wards else None
         ids = [w.id for w in wards]
         beds = list(
@@ -136,7 +162,11 @@ class Beds:
                     status=bd.BedStatus(b.status),
                     isolation_capable=b.isolation_capable,
                     status_reason=b.status_reason,
-                    occupancy=occupancy_out(occupied[b.id], b, ward) if b.id in occupied else None,
+                    occupancy=(
+                        self._occupancy(session, ctx, occupied[b.id], b, ward)
+                        if b.id in occupied
+                        else None
+                    ),
                 )
                 for b in beds
                 if b.ward_id == ward.id
@@ -179,7 +209,9 @@ class Beds:
             u.session.flush()
             decision = u.authorize("bed:manage")
             u.audit(decision, "ward.create", "ward", ward.id)
-            return CommandResult(201, self._ward_out(u.session, ward).model_dump(mode="json"))
+            return CommandResult(
+                201, self._ward_out(u.session, u.ctx, ward).model_dump(mode="json")
+            )
 
         return self.wp.run(
             ctx,
@@ -205,7 +237,9 @@ class Beds:
             u.session.flush()
             decision = u.authorize("bed:manage")
             u.audit(decision, "ward.status", "ward", ward.id)
-            return CommandResult(200, self._ward_out(u.session, ward).model_dump(mode="json"))
+            return CommandResult(
+                200, self._ward_out(u.session, u.ctx, ward).model_dump(mode="json")
+            )
 
         return self.wp.run(
             ctx,
@@ -237,7 +271,9 @@ class Beds:
             u.session.flush()
             decision = u.authorize("bed:manage")
             u.audit(decision, "bed.create", "ward", ward.id)
-            return CommandResult(201, self._ward_out(u.session, ward).model_dump(mode="json"))
+            return CommandResult(
+                201, self._ward_out(u.session, u.ctx, ward).model_dump(mode="json")
+            )
 
         return self.wp.run(
             ctx,
@@ -268,7 +304,9 @@ class Beds:
             decision = u.authorize("bed:manage")
             u.audit(decision, "bed.status", "bed", bed.id)
             ward = u.get(Ward, bed.ward_id)
-            return CommandResult(200, self._ward_out(u.session, ward).model_dump(mode="json"))
+            return CommandResult(
+                200, self._ward_out(u.session, u.ctx, ward).model_dump(mode="json")
+            )
 
         return self.wp.run(
             ctx,
@@ -285,7 +323,9 @@ class Beds:
             stmt = select(Ward).where(Ward.tenant_id == ctx.tenant_id)
             if facility_id is not None:
                 stmt = stmt.where(Ward.facility_id == facility_id)
-            return self._board(session, list(session.execute(stmt.order_by(Ward.code)).scalars()))
+            return self._board(
+                session, ctx, list(session.execute(stmt.order_by(Ward.code)).scalars())
+            )
 
         return read_path(
             self.factory,
