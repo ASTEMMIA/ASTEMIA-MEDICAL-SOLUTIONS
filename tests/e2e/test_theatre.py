@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from astemia.adapters.db.models import Encounter, OutboxEvent, Task, TheatreCase, TheatreSession
 from tests.conftest import Api
 from tests.e2e.test_api03_vertical_slice import admit, register
-from tests.e2e.test_care_plans import plan
+from tests.e2e.test_care_plans import nurse_cares_for, plan
 from tests.e2e.test_scheduling import facility
 
 TOMORROW = datetime.now(UTC).replace(hour=8, minute=0, second=0, microsecond=0) + timedelta(days=1)
@@ -193,6 +193,13 @@ def test_the_checklist_comes_first_and_recovery_hands_over_to_a_named_recipient(
     case = book(api, slot, enc, 90).json()["id"]
 
     assert code(act(api, "clinician", case, "start", 1, {})) == (422, "checklist_incomplete")
+    # Acting on a case is caring for its patient: staff outside the care team
+    # learn nothing about it, whatever their theatre permissions.
+    assert act(api, "nurse", case, "checklist", 1, {"step": "sign_in"}).status_code == 404
+    assert (
+        act(api, "clinician2", case, "start", 1, {"override_reason": "x" * 12}).status_code == 404
+    )
+    nurse_cares_for(api, factory, pid)
     assert code(act(api, "nurse", case, "checklist", 1, {"step": "sign_out"})) == (
         422,
         "step_out_of_order",
@@ -306,3 +313,20 @@ def test_a_case_is_read_by_the_care_team_and_withheld_like_the_chart(
             .values(sensitivity="mental_health")
         )
     assert api.get("clinician", f"/v1/theatre-cases/{case}").status_code == 404
+
+
+def test_the_booked_surgeon_comes_into_the_care_team(api: Api) -> None:
+    t = theatre(api)
+    slot = session_in(api, t, hours=4).json()["id"]
+    pid = register(api)
+    enc = admit(api, pid)
+    surgeon = str(api.tenant.practitioners["clinician2"])
+    # Before booking, the second clinician has no part in this patient's care.
+    assert api.get("clinician2", f"/v1/patients/{pid}/chart").status_code == 404
+    case = book(api, slot, enc, 60, surgeon_id=surgeon).json()["id"]
+    went = act(api, "clinician2", case, "start", 1, {"override_reason": "Emergency: no time"})
+    assert went.status_code == 200, went.text
+    assert api.get("clinician2", f"/v1/patients/{pid}/chart").status_code == 200
+    # A second case for the same visit adds no second relationship.
+    again = book(api, slot, enc, 30, surgeon_id=surgeon)
+    assert again.status_code == 201, again.text
