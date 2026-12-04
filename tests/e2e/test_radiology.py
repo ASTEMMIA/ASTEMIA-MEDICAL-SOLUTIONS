@@ -364,6 +364,9 @@ def test_reads_follow_the_department_and_the_chart(
     linked = study(api, req["accession_number"]).json()
     path = f"/v1/imaging-requests/{req['id']}"
     assert api.get("radiographer", path).status_code == 200  # the department
+    state = api.get("radiographer", path).json()["state"]
+    worklist = f"/v1/imaging-requests?state={state}"
+    assert req["id"] in [r["id"] for r in api.get("radiographer", worklist).json()]
     assert api.get("clinician", path).status_code == 200  # the care team
     assert api.get("clinician2", path).status_code == 404
     assert api.get("clinician", f"/v1/imaging-requests/{uuid.uuid4()}").status_code == 404
@@ -382,3 +385,5 @@ def test_reads_follow_the_department_and_the_chart(
     assert (
         api.post("clinician", f"/v1/imaging-studies/{linked['id']}/viewer", {}).status_code == 404
     )
+    # The worklist leaves it off too, for a reader not cleared for the category.
+    assert req["id"] not in [r["id"] for r in api.get("radiographer", worklist).json()]
