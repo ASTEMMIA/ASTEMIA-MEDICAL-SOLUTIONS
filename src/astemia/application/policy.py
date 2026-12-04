@@ -201,6 +201,9 @@ RELATIONSHIP_BOUND = frozenset(
         "mh_legal:manage",
         "access_report:read",
         "note:write",
+        # Acting on a theatre case is caring for its patient (Graphify review of #22).
+        "theatre:checklist",
+        "theatre:perform",
         "note:sign",
         "note:sign_nursing",
         "document:review",
