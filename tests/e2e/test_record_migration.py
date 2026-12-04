@@ -236,3 +236,39 @@ def test_an_unloaded_batch_does_not_reconcile_and_access_is_limited(api: Api) ->
     )
     assert api.get("registrar", f"{path}/exceptions").status_code == 403
     assert api.post("registrar", f"{path}/load", {}).status_code == 403
+
+
+def test_a_person_who_has_died_loads_as_deceased(api: Api, factory: sessionmaker[Session]) -> None:
+    persons = [
+        person("P-died", nin="77777777771", date_of_death="01/05/2020"),
+        person("P-died-bad", nin="77777777772", date_of_death="last spring"),
+        person("P-died-early", nin="77777777773", date_of_death="1970-01-01"),
+    ]
+    keys = [p["row_key"] for p in persons]
+    batch = stage(api, persons, [name(k) for k in keys], [address(k) for k in keys])
+    out = load(api, batch).json()
+    assert (out["loaded"], out["quarantined"]) == (1, 2)
+    reasons = {
+        e["source_row_key"]: e["reason"]
+        for e in api.get("migrator", f"/v1/migration/batches/{batch['id']}/exceptions").json()
+    }
+    assert set(reasons) == {"P-died-bad", "P-died-early"}
+    assert reasons["P-died-bad"] == "bad_date"
+    with factory() as s:
+        p = s.execute(
+            select(Patient)
+            .join(PatientIdentifier, PatientIdentifier.patient_id == Patient.id)
+            .where(PatientIdentifier.value == "77777777771")
+        ).scalar_one()
+        assert p.status == "deceased"
+        assert str(p.death_date) == "2020-05-01" == str(p.date_of_exit)
+        assert p.death_notification_status == "notified"
+        # Nothing half-made is left behind for the quarantined rows.
+        left = s.execute(
+            select(PatientIdentifier).where(
+                PatientIdentifier.value.in_(["77777777772", "77777777773"])
+            )
+        ).all()
+        assert left == []
+    rec = reconciliation(api, batch)
+    assert (rec["loaded"], rec["quarantined"], rec["reconciled"]) == (1, 2, True)
