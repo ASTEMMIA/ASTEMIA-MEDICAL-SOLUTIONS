@@ -7,6 +7,8 @@ data-absent-reason extension.
 """
 
 import base64
+import json
+from decimal import Decimal
 from typing import Any
 
 from astemia.application.schemas import (
@@ -20,6 +22,28 @@ from astemia.application.schemas import (
 
 FHIR_VERSION = "4.0.1"
 MEDIA_TYPE = "application/fhir+json"
+
+
+def dumps(body: Any) -> bytes:
+    """JSON with each Decimal written as the number recorded, not a float:
+    FHIR decimals keep their precision, and a float can round a long value."""
+    if isinstance(body, Decimal):
+        return format(body.normalize(), "f").encode()
+    if isinstance(body, dict):
+        items = (json.dumps(str(k)).encode() + b":" + dumps(v) for k, v in body.items())
+        return b"{" + b",".join(items) + b"}"
+    if isinstance(body, list):
+        return b"[" + b",".join(dumps(v) for v in body) + b"]"
+    return json.dumps(body, ensure_ascii=False).encode()
+
+
+def birth_date(p: PatientOut) -> str:
+    """A birth date recorded to the year only is sent as the year only."""
+    if p.birth_date_precision == "year":
+        return f"{p.birth_date.year:04d}"
+    return p.birth_date.isoformat()
+
+
 DATA_ABSENT = "http://hl7.org/fhir/StructureDefinition/data-absent-reason"
 ACT_CODE = "http://terminology.hl7.org/CodeSystem/v3-ActCode"
 INTERPRETATION = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"
@@ -87,7 +111,7 @@ def patient(p: PatientOut, masked: list[str]) -> dict[str, Any]:
             for n in p.names
         ],
         "gender": GENDER.get(p.administrative_sex, "unknown"),
-        "birthDate": p.birth_date.isoformat(),
+        "birthDate": birth_date(p),
     }
     if p.address is not None:
         a = p.address
@@ -164,7 +188,7 @@ def observation(o: ObservationOut, report: ReportOut) -> dict[str, Any]:
     }
     if o.value_type == "quantity":
         out["valueQuantity"] = {
-            "value": float(o.quantity) if o.quantity is not None else None,
+            "value": o.quantity,
             "unit": o.unit,
             "system": UCUM,
             "code": o.unit,
@@ -176,9 +200,9 @@ def observation(o: ObservationOut, report: ReportOut) -> dict[str, Any]:
     if o.ref_low is not None or o.ref_high is not None:
         bounds: dict[str, Any] = {}
         if o.ref_low is not None:
-            bounds["low"] = {"value": float(o.ref_low), "unit": o.unit}
+            bounds["low"] = {"value": o.ref_low, "unit": o.unit}
         if o.ref_high is not None:
-            bounds["high"] = {"value": float(o.ref_high), "unit": o.unit}
+            bounds["high"] = {"value": o.ref_high, "unit": o.unit}
         out["referenceRange"] = [bounds]
     if o.flag:
         out["interpretation"] = [{"coding": [{"system": INTERPRETATION, "code": o.flag}]}]
