@@ -712,7 +712,13 @@ class Radiology:
                 )
                 .order_by(ImagingRequest.recorded_at, ImagingRequest.id)
             ).scalars()
-            return [request_out(session, r, decision.masks) for r in rows]
+            # A sensitive request is left off for readers not cleared for it, as
+            # on its own page (Graphify review of #23).
+            return [
+                request_out(session, r, decision.masks)
+                for r in rows
+                if not _withheld(r.sensitivity, decision.masks)
+            ]
 
         return read_path(
             self.factory,
