@@ -58,10 +58,15 @@ def test_erd_fields_that_clash_with_lineage_columns_are_prefixed() -> None:
     assert {"batch_id", "src_batch_id", "name"} <= set(table.columns.keys())
 
 
-def test_directory_rows_cover_both_directories() -> None:
+def test_directory_rows_cover_all_four_directories() -> None:
     rows = directory_rows(SCHEMA_CURRENT)
-    assert {r["directory"] for r in rows} == {"directory_a", "directory_b"}
-    assert len(rows) == 281 + 170
+    assert {r["directory"] for r in rows} == {
+        "directory_a",
+        "directory_b",
+        "directory_c",
+        "directory_d",
+    }
+    assert len(rows) == 282 + 164 + 207 + 500
 
 
 def test_seed_rows_keep_the_migration_0004_form_by_default() -> None:

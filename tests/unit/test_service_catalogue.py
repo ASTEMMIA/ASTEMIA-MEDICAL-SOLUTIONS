@@ -83,7 +83,13 @@ SERVICE_GROUP = {s["code"]: g["code"] for g in GROUPS for s in g["services"]}
 
 
 @pytest.mark.parametrize(
-    ("directory", "positions", "listings"), [("directory_a", 281, 281), ("directory_b", 172, 170)]
+    ("directory", "positions", "listings"),
+    [
+        ("directory_a", 282, 282),
+        ("directory_b", 172, 164),
+        ("directory_c", 207, 207),
+        ("directory_d", 500, 500),
+    ],
 )
 def test_every_directory_listing_maps_to_exactly_one_service(
     directory: str, positions: int, listings: int
@@ -104,6 +110,8 @@ def test_directory_a_listings_sit_in_the_annex_a15_group() -> None:
     """Service-level directory A mapping agrees with the group-level mapping in Annex A15."""
     group_of_position = {p: g["code"] for g in GROUPS for p in g["directory_a_positions"]}
     for e in load_crosswalk("directory_a")["entries"]:
+        if e["position"] > 281:
+            continue  # published after Annex A15 was written
         assert SERVICE_GROUP[e["service_code"]] == group_of_position[e["position"]], e
 
 
@@ -121,6 +129,17 @@ def test_directory_a_listings_sit_in_the_annex_a15_group() -> None:
         ("directory_b", "WestMARC", "Prosthetics"),
         ("directory_b", "Cash withdrawal (ATM)", "Visitor amenities"),
         ("directory_b", "Milk Bank Scotland", "Donor milk bank"),
+        ("directory_a", "Optical services", "Community optometry"),
+        (
+            "directory_c",
+            "ECMO (Extracorporeal Membrane Oxygenation): Barts Heart Centre",
+            "ECMO service",
+        ),
+        ("directory_c", "Transient ischaemic attack (TIA): Stroke", "TIA clinic"),
+        ("directory_c", "Appointments: Astemia Medical Solutions app", "Patient portal"),
+        ("directory_d", "National Aspergillosis Centre", "Fungal lung disease and aspergillosis"),
+        ("directory_d", "Vitreoretinal", "Medical retina and vitreoretinal surgery"),
+        ("directory_d", "Whitworth Clinic", "Termination of pregnancy care"),
     ],
 )
 def test_crosswalk_examples(directory: str, listing: str, service: str) -> None:
@@ -139,7 +158,7 @@ def test_no_gp_in_catalogue_service_names() -> None:
     assert "Medical doctor out of hours" in {s["name"] for s in services}
 
 
-@pytest.mark.parametrize("directory", ["directory_a", "directory_b"])
+@pytest.mark.parametrize("directory", ["directory_a", "directory_b", "directory_c", "directory_d"])
 def test_no_gp_or_nhs_in_directory_listing_names(directory: str) -> None:
     """ASTEMIA naming applies to the directory crosswalks too, without exceptions."""
     banned = re.compile(r"(?<![A-Za-z])(GP|NHS|GGC)(?![a-z])")  # NHSGGC included
@@ -153,7 +172,11 @@ def test_directories_carry_no_organisation_names() -> None:
     stay as they are."""
     root = pathlib.Path(__file__).parents[2]
     files = [*root.glob("src/astemia/catalogue/data/*.json"), root / "docs/service-catalogue.md"]
-    banned = re.compile(r"King.s College|Greater Glasgow|Clyde|\bKCH\b|NHSGGC|\bkch\b|nhsggc", re.I)
+    banned = re.compile(
+        r"King.s College|Greater Glasgow|Clyde|\bKCH\b|NHSGGC|\bkch\b|nhsggc"
+        r"|Barts Health|Manchester University|\bMFT\b",
+        re.I,
+    )
     url = re.compile(r"https?://\S+")
     hits = [
         f"{f.name}: {line.strip()}"
@@ -162,14 +185,113 @@ def test_directories_carry_no_organisation_names() -> None:
         if banned.search(url.sub("", line))
     ]
     assert hits == []
-    for directory in ("directory_a", "directory_b"):
+    for directory in ("directory_a", "directory_b", "directory_c", "directory_d"):
         assert (
             "Astemia Medical Solutions for Integrated Care Records Service"
             in (load_crosswalk(directory)["title"])
         )
 
 
-def test_removed_directory_b_listings_stay_removed() -> None:
-    listings = {e["listing"] for e in load_crosswalk("directory_b")["entries"]}
-    assert not listings & {"Esteem Glasgow", "Glasgow City Youth Health Service"}
-    assert load_crosswalk("directory_b")["removed_positions"] == [41, 52]
+def test_directory_b_follows_the_publisher() -> None:
+    """Esteem Glasgow and the Glasgow City Youth Health Service, removed on 27
+    November 2026, are listed again; eight listings are gone since 4 December."""
+    entries = {e["position"]: e["listing"] for e in load_crosswalk("directory_b")["entries"]}
+    assert entries[41] == "Esteem Glasgow"
+    assert entries[52] == "Glasgow City Youth Health Service"
+    gone = [47, 66, 83, 142, 147, 148, 166, 169]
+    assert load_crosswalk("directory_b")["removed_positions"] == gone
+    assert not set(gone) & set(entries)
+
+
+TEACHING_HOSPITAL_DIVISIONS = [
+    "Emergency, acute medicine and critical care",
+    "Medicine and long-term conditions",
+    "Cardiovascular and thoracic services",
+    "Surgical specialties",
+    "Cancer and clinical haematology",
+    "Neurosciences",
+    "Women and children",
+    "Diagnostics",
+    "Mental health and addictions",
+    "Rehabilitation, therapies and pharmacy",
+    "Community, primary care and public health",
+    "Corporate, clinical support and patient services",
+]
+
+
+def test_departments_sit_in_teaching_hospital_divisions() -> None:
+    """Clinical divisions, each of departments, each of sub-department services."""
+    divisions = sorted({g["division"] for g in GROUPS})
+    assert divisions == sorted(TEACHING_HOSPITAL_DIVISIONS)
+    for division in TEACHING_HOSPITAL_DIVISIONS:
+        assert [g for g in GROUPS if g["division"] == division], division
+    assert len(GROUPS) == 50
+    assert sum(len(g["services"]) for g in GROUPS) == 428
+
+
+def test_every_service_added_from_the_directories_is_listed() -> None:
+    """A sub-department added in catalogue 2026.12.1 exists because a directory names it."""
+    listed = {
+        e["service_code"]
+        for d in ("directory_a", "directory_b", "directory_c", "directory_d")
+        for e in load_crosswalk(d)["entries"]
+    }
+    _, services = template_rows()
+    added = [s["code"] for s in services if int(s["code"][4:]) > ORIGINAL[s["group_code"]]]
+    assert len(added) == 69
+    assert [c for c in added if c not in listed] == []
+
+
+# Services per department before catalogue 2026.12.1.
+ORIGINAL = {
+    "D01": 6,
+    "D02": 5,
+    "D03": 10,
+    "D04": 7,
+    "D05": 6,
+    "D06": 5,
+    "D07": 9,
+    "D08": 7,
+    "D09": 4,
+    "D10": 6,
+    "D11": 5,
+    "D12": 4,
+    "D13": 5,
+    "D14": 5,
+    "D15": 7,
+    "D16": 8,
+    "D17": 11,
+    "D18": 11,
+    "D19": 4,
+    "D20": 9,
+    "D21": 4,
+    "D22": 9,
+    "D23": 7,
+    "D24": 13,
+    "D25": 8,
+    "D26": 10,
+    "D27": 8,
+    "D28": 11,
+    "D29": 7,
+    "D30": 8,
+    "D31": 5,
+    "D32": 11,
+    "D33": 7,
+    "D34": 9,
+    "D35": 15,
+    "D36": 13,
+    "D37": 6,
+    "D38": 6,
+    "D39": 12,
+    "D40": 8,
+    "D41": 4,
+    "D42": 4,
+    "D43": 4,
+    "D44": 4,
+    "D45": 5,
+    "D46": 5,
+    "D47": 4,
+    "D48": 4,
+    "D49": 4,
+    "D50": 10,
+}

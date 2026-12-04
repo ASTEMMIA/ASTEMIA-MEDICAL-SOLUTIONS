@@ -85,6 +85,14 @@ def test_full_catalogue_provisions_as_drafts(api: Api) -> None:
     )
 
 
+def test_listings_that_differ_only_in_case_make_one_alias(api: Api) -> None:
+    """Directory D lists "Infectious Diseases" and "Infectious diseases" for one
+    service; the database compares names without case, so one alias is made."""
+    assert provision(api, ["D12"])["services_created"] == 6
+    [hit] = find(api, "Infectious diseases")
+    assert hit["code"] == "D12-05"
+
+
 def test_search_by_alias_and_age(api: Api) -> None:
     provision(api, ["D27", "D40"])
     by_group_alias = find(api, "Tropical and communicable")

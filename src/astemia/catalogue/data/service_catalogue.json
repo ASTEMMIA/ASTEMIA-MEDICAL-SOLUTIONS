@@ -1,11 +1,11 @@
 {
  "catalogue": "ASTEMIA hospital service catalogue",
- "version": "2026.11.3",
+ "version": "2026.12.1",
  "coverage_template": "the Astemia Medical Solutions for Integrated Care Records Service services A to Z, directory A (https://www.kch.nhs.uk/services/services-a-to-z/, snapshot 18 November 2026)",
  "groups": [
   {
    "code": "D01",
-   "division": "Acute unscheduled and critical care",
+   "division": "Emergency, acute medicine and critical care",
    "name": "Emergency and ambulance",
    "workflow": "ED nurse records arrival and triage, then the ED clinician records disposition or admission.",
    "requirement_refs": [
@@ -75,12 +75,38 @@
      "care_settings": [
       "emergency"
      ]
+    },
+    {
+     "code": "D01-07",
+     "name": "Urgent treatment centre",
+     "age_policy": "all",
+     "care_settings": [
+      "emergency"
+     ]
+    },
+    {
+     "code": "D01-08",
+     "name": "Major trauma centre",
+     "age_policy": "all",
+     "care_settings": [
+      "emergency",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D01-09",
+     "name": "Hospital violence reduction (navigator)",
+     "age_policy": "all",
+     "care_settings": [
+      "emergency",
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D02",
-   "division": "Acute unscheduled and critical care",
+   "division": "Emergency, acute medicine and critical care",
    "name": "Acute and ambulatory medicine",
    "workflow": "Acute team converts a referral to an assessment or observation episode and allocates investigation and result ownership.",
    "requirement_refs": [
@@ -148,7 +174,7 @@
   },
   {
    "code": "D03",
-   "division": "Acute unscheduled and critical care",
+   "division": "Emergency, acute medicine and critical care",
    "name": "Critical care and anaesthesia",
    "workflow": "Critical-care staff accept transfer and capture observations, authorised intervention records and ward handback.",
    "requirement_refs": [
@@ -254,12 +280,28 @@
      "care_settings": [
       "outpatient"
      ]
+    },
+    {
+     "code": "D03-11",
+     "name": "Cardiothoracic critical care",
+     "age_policy": "adult",
+     "care_settings": [
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D03-12",
+     "name": "ECMO service",
+     "age_policy": "all",
+     "care_settings": [
+      "inpatient"
+     ]
     }
    ]
   },
   {
    "code": "D04",
-   "division": "Acute unscheduled and critical care",
+   "division": "Medicine and long-term conditions",
    "name": "Older people and frailty",
    "workflow": "Geriatric team records an assessment, agrees goals and assigns community follow-up.",
    "requirement_refs": [
@@ -352,7 +394,7 @@
   },
   {
    "code": "D05",
-   "division": "Medicine and integrated community care",
+   "division": "Cardiovascular and thoracic services",
    "name": "Heart and vascular medicine",
    "workflow": "Cardiology accepts referral, requests investigations and assigns an outcome to inpatient, outpatient, community or rehabilitation follow-up.",
    "requirement_refs": [
@@ -436,12 +478,55 @@
       "outpatient",
       "community"
      ]
+    },
+    {
+     "code": "D05-07",
+     "name": "Coronary care unit",
+     "age_policy": "adult",
+     "care_settings": [
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D05-08",
+     "name": "Cardiac catheter laboratory and primary PCI",
+     "age_policy": "adult",
+     "care_settings": [
+      "emergency",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D05-09",
+     "name": "Cardiac rhythm management and devices",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D05-10",
+     "name": "Structural heart and valve interventions (TAVI)",
+     "age_policy": "adult",
+     "care_settings": [
+      "inpatient",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D05-11",
+     "name": "Adult congenital heart disease",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D06",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Respiratory and sleep medicine",
    "workflow": "Respiratory team requests tests, reviews results and allocates monitoring or rehabilitation.",
    "requirement_refs": [
@@ -517,12 +602,72 @@
       "outpatient",
       "community"
      ]
+    },
+    {
+     "code": "D06-06",
+     "name": "Severe asthma and complex airways",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D06-07",
+     "name": "Interstitial and occupational lung disease",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D06-08",
+     "name": "Fungal lung disease and aspergillosis",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D06-09",
+     "name": "Home and long-term ventilation",
+     "age_policy": "all",
+     "care_settings": [
+      "community",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D06-10",
+     "name": "Bronchoscopy",
+     "age_policy": "adult",
+     "care_settings": [
+      "day_case",
+      "diagnostic"
+     ]
+    },
+    {
+     "code": "D06-11",
+     "name": "Emphysema and lung volume reduction",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D06-12",
+     "name": "Community respiratory team",
+     "age_policy": "adult",
+     "care_settings": [
+      "community"
+     ]
     }
    ]
   },
   {
    "code": "D07",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Diabetes and endocrinology",
    "workflow": "Assign a named plan owner and link care activity to the current endocrine or diabetes plan, cross-referencing renal, maternity or transplant episodes where applicable.",
    "requirement_refs": [
@@ -635,7 +780,7 @@
   },
   {
    "code": "D08",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Renal care and dialysis",
    "workflow": "Renal coordinator schedules recurring treatment against a versioned plan and records completed sessions and access referrals.",
    "requirement_refs": [
@@ -718,12 +863,21 @@
       "inpatient",
       "day_case"
      ]
+    },
+    {
+     "code": "D08-08",
+     "name": "Kidney and pancreas transplant",
+     "age_policy": "all",
+     "care_settings": [
+      "inpatient",
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D09",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Digestive medicine and endoscopy",
    "workflow": "Screening or clinical referral creates an endoscopy pathway with triage, booking, procedure, specimen and result ownership.",
    "requirement_refs": [
@@ -786,12 +940,20 @@
       "outpatient",
       "diagnostic"
      ]
+    },
+    {
+     "code": "D09-05",
+     "name": "Inflammatory bowel disease",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D10",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Liver and transplant medicine",
    "workflow": "Hepatology manages investigation and MDT review, then links an accepted transplant referral to longitudinal follow-up.",
    "requirement_refs": [
@@ -878,7 +1040,7 @@
   },
   {
    "code": "D11",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Immunology dermatology and rheumatology",
    "workflow": "Specialty team vets referral and records examination, tests, clinical images and multidisciplinary transfer if needed.",
    "requirement_refs": [
@@ -951,7 +1113,7 @@
   },
   {
    "code": "D12",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Infection and ambulatory antimicrobials",
    "workflow": "Create an approved outpatient or home administration plan, assign a qualified team and record the visit and observed supply or administration outcome.",
    "requirement_refs": [
@@ -1012,12 +1174,28 @@
      "care_settings": [
       "day_case"
      ]
+    },
+    {
+     "code": "D12-05",
+     "name": "Regional infectious diseases unit",
+     "age_policy": "all",
+     "care_settings": [
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D12-06",
+     "name": "Antimicrobial stewardship",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D13",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "General colorectal and hepatopancreatobiliary surgery",
    "workflow": "Surgical team vets the referral, confirms capacity and creates the operative and recovery records.",
    "requirement_refs": [
@@ -1085,12 +1263,29 @@
      "care_settings": [
       "day_case"
      ]
+    },
+    {
+     "code": "D13-06",
+     "name": "Emergency general surgery",
+     "age_policy": "adult",
+     "care_settings": [
+      "emergency",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D13-07",
+     "name": "Abdominal and chest wall reconstruction",
+     "age_policy": "adult",
+     "care_settings": [
+      "inpatient"
+     ]
     }
    ]
   },
   {
    "code": "D14",
-   "division": "Surgery and procedure services",
+   "division": "Cardiovascular and thoracic services",
    "name": "Cardiothoracic vascular and endocrine surgery",
    "workflow": "Book an assessed patient to a theatre slot and capture the signed procedural and recovery record.",
    "requirement_refs": [
@@ -1163,12 +1358,21 @@
      "care_settings": [
       "outpatient"
      ]
+    },
+    {
+     "code": "D14-06",
+     "name": "Heart and lung transplant",
+     "age_policy": "all",
+     "care_settings": [
+      "inpatient",
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D15",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "Trauma orthopaedics and spine",
    "workflow": "Trauma staff assign fracture follow-up and capture laterality, treatment decision and operative or virtual outcome.",
    "requirement_refs": [
@@ -1253,12 +1457,20 @@
      "care_settings": [
       "outpatient"
      ]
+    },
+    {
+     "code": "D15-08",
+     "name": "Plaster room",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D16",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "Urology and eye care",
    "workflow": "Allocate separate urology and ophthalmology service nodes and worklists. Record consultation, procedure, laterality where relevant and follow-up.",
    "requirement_refs": [
@@ -1349,12 +1561,94 @@
      "care_settings": [
       "community"
      ]
+    },
+    {
+     "code": "D16-09",
+     "name": "Cataract surgery",
+     "age_policy": "adult",
+     "care_settings": [
+      "day_case"
+     ]
+    },
+    {
+     "code": "D16-10",
+     "name": "Glaucoma",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D16-11",
+     "name": "Medical retina and vitreoretinal surgery",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D16-12",
+     "name": "Cornea and external eye",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D16-13",
+     "name": "Oculoplastics",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D16-14",
+     "name": "Uveitis",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D16-15",
+     "name": "Neuro-ophthalmology and strabismus",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D16-16",
+     "name": "Paediatric ophthalmology",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D16-17",
+     "name": "Eye emergency department",
+     "age_policy": "all",
+     "care_settings": [
+      "emergency"
+     ]
+    },
+    {
+     "code": "D16-18",
+     "name": "Eye clinic liaison and sight loss support",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D17",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "Oral dental and craniofacial care",
    "workflow": "Dental team records tooth/site, care plan, specialty assessment and completed dental or reconstructive procedure.",
    "requirement_refs": [
@@ -1494,12 +1788,37 @@
       "outpatient",
       "day_case"
      ]
+    },
+    {
+     "code": "D17-12",
+     "name": "Dental laboratory",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
+    },
+    {
+     "code": "D17-13",
+     "name": "Dental and maxillofacial radiology",
+     "age_policy": "all",
+     "care_settings": [
+      "diagnostic"
+     ]
+    },
+    {
+     "code": "D17-14",
+     "name": "Cleft lip and palate",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "inpatient"
+     ]
     }
    ]
   },
   {
    "code": "D18",
-   "division": "Cancer haematology and supportive services",
+   "division": "Cancer and clinical haematology",
    "name": "Solid tumour oncology",
    "workflow": "Create tumour-site pathways with screening, biopsy, staging evidence, multidisciplinary decisions and procedure or urgent routing.",
    "requirement_refs": [
@@ -1631,12 +1950,45 @@
       "inpatient",
       "day_case"
      ]
+    },
+    {
+     "code": "D18-12",
+     "name": "Urological cancer",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D18-13",
+     "name": "Sarcoma",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D18-14",
+     "name": "Acute oncology",
+     "age_policy": "adult",
+     "care_settings": [
+      "emergency",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D18-15",
+     "name": "Upper gastrointestinal cancer",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D19",
-   "division": "Cancer haematology and supportive services",
+   "division": "Cancer and clinical haematology",
    "name": "Systemic cancer treatment",
    "workflow": "Version the approved treatment plan, then schedule and record cycles, administration, omissions and review.",
    "requirement_refs": [
@@ -1697,7 +2049,7 @@
   },
   {
    "code": "D20",
-   "division": "Cancer haematology and supportive services",
+   "division": "Cancer and clinical haematology",
    "name": "Haematology and stem-cell services",
    "workflow": "Maintain separate diagnostic, transfusion and transplant workflows with linked results, cases and authorisations.",
    "requirement_refs": [
@@ -1811,12 +2163,20 @@
       "inpatient",
       "outpatient"
      ]
+    },
+    {
+     "code": "D20-10",
+     "name": "Anticoagulation service",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D21",
-   "division": "Cancer haematology and supportive services",
+   "division": "Cancer and clinical haematology",
    "name": "Palliative end of life and bereavement",
    "workflow": "Record preferences, handover and follow-up, including referral to a bereavement service when appropriate.",
    "requirement_refs": [
@@ -1876,12 +2236,20 @@
       "support",
       "community"
      ]
+    },
+    {
+     "code": "D21-05",
+     "name": "Cancer information and support centre",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D22",
-   "division": "Neurosciences and therapy",
+   "division": "Neurosciences",
    "name": "Neurology and neurophysiology",
    "workflow": "Neurology schedules studies and reviews results against the current diagnostic or longitudinal pathway.",
    "requirement_refs": [
@@ -1996,7 +2364,7 @@
   },
   {
    "code": "D23",
-   "division": "Neurosciences and therapy",
+   "division": "Neurosciences",
    "name": "Stroke neurosurgery and neurovascular care",
    "workflow": "Create an acute or elective pathway from referral/activation through imaging, procedure, handover and rehabilitation.",
    "requirement_refs": [
@@ -2090,12 +2458,28 @@
       "inpatient",
       "outpatient"
      ]
+    },
+    {
+     "code": "D23-08",
+     "name": "TIA clinic",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D23-09",
+     "name": "Early supported discharge after stroke",
+     "age_policy": "adult",
+     "care_settings": [
+      "community"
+     ]
     }
    ]
   },
   {
    "code": "D24",
-   "division": "Neurosciences and therapy",
+   "division": "Rehabilitation, therapies and pharmacy",
    "name": "Rehabilitation and allied health",
    "workflow": "Create discipline-specific assessments and goals with named owner, outcome and review date.",
    "requirement_refs": [
@@ -2247,7 +2631,7 @@
   },
   {
    "code": "D25",
-   "division": "Women children and family services",
+   "division": "Women and children",
    "name": "Maternity obstetrics and fetal medicine",
    "workflow": "Create the maternal pregnancy episode, arrange fetal assessment, record delivery and open newborn records where applicable.",
    "requirement_refs": [
@@ -2347,12 +2731,37 @@
      "care_settings": [
       "support"
      ]
+    },
+    {
+     "code": "D25-09",
+     "name": "Antenatal education and preparing for birth",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient",
+      "community"
+     ]
+    },
+    {
+     "code": "D25-10",
+     "name": "Recurrent miscarriage clinic",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D25-11",
+     "name": "Maternal medicine",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D26",
-   "division": "Women children and family services",
+   "division": "Women and children",
    "name": "Gynaecology fertility and reproductive care",
    "workflow": "Record referral reason, specialist assessment and agreed procedure or follow-up in the appropriate service node.",
    "requirement_refs": [
@@ -2477,12 +2886,37 @@
      "care_settings": [
       "community"
      ]
+    },
+    {
+     "code": "D26-11",
+     "name": "Endometriosis",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D26-12",
+     "name": "Outpatient hysteroscopy",
+     "age_policy": "adult",
+     "care_settings": [
+      "outpatient",
+      "day_case"
+     ]
+    },
+    {
+     "code": "D26-13",
+     "name": "Paediatric and adolescent gynaecology",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D27",
-   "division": "Women children and family services",
+   "division": "Women and children",
    "name": "Paediatrics and paediatric surgery",
    "workflow": "Assign age-appropriate specialist worklists, neonatal beds, operative cases and paediatric follow-up.",
    "requirement_refs": [
@@ -2582,12 +3016,54 @@
      "care_settings": [
       "community"
      ]
+    },
+    {
+     "code": "D27-09",
+     "name": "Paediatric critical care",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D27-10",
+     "name": "Paediatric urology",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "outpatient",
+      "inpatient"
+     ]
+    },
+    {
+     "code": "D27-11",
+     "name": "Child development and disability",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "outpatient",
+      "community"
+     ]
+    },
+    {
+     "code": "D27-12",
+     "name": "Children's play service",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "support"
+     ]
+    },
+    {
+     "code": "D27-13",
+     "name": "Transition to adult care",
+     "age_policy": "paediatric",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D28",
-   "division": "Women children and family services",
+   "division": "Women and children",
    "name": "Paediatric specialty medicine",
    "workflow": "Create specialty referral and multidisciplinary plan. Link results and treatment to the child with documented authority and care context.",
    "requirement_refs": [
@@ -2734,7 +3210,7 @@
   },
   {
    "code": "D29",
-   "division": "Women children and family services",
+   "division": "Community, primary care and public health",
    "name": "Sexual health safeguarding and psychology",
    "workflow": "Register an appropriately restricted episode, assign a qualified care team and record authorised confidential handovers.",
    "requirement_refs": [
@@ -2822,12 +3298,20 @@
      "care_settings": [
       "outpatient"
      ]
+    },
+    {
+     "code": "D29-08",
+     "name": "Gender identity service",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
     }
    ]
   },
   {
    "code": "D30",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Diagnostics",
    "name": "General and vascular imaging",
    "workflow": "Accept a scoped request, assign accession, capture study and report, and route an addendum for acknowledgement.",
    "requirement_refs": [
@@ -2925,12 +3409,20 @@
      "care_settings": [
       "diagnostic"
      ]
+    },
+    {
+     "code": "D30-09",
+     "name": "Bone densitometry (DEXA)",
+     "age_policy": "all",
+     "care_settings": [
+      "diagnostic"
+     ]
     }
    ]
   },
   {
    "code": "D31",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Diagnostics",
    "name": "Neuroimaging and molecular imaging",
    "workflow": "Route specialist orders to distinct neuro or molecular worklists and publish a signed report with protected study reference.",
    "requirement_refs": [
@@ -3005,7 +3497,7 @@
   },
   {
    "code": "D32",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Diagnostics",
    "name": "Laboratory pathology and transfusion",
    "workflow": "Collect and receive specimens, validate identities and reports, route results and record blood component allocation and traceability.",
    "requirement_refs": [
@@ -3117,12 +3609,20 @@
      "care_settings": [
       "diagnostic"
      ]
+    },
+    {
+     "code": "D32-12",
+     "name": "Histocompatibility and transplant laboratory",
+     "age_policy": "all",
+     "care_settings": [
+      "diagnostic"
+     ]
     }
    ]
   },
   {
    "code": "D33",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Rehabilitation, therapies and pharmacy",
    "name": "Pharmacy and medicine supply",
    "workflow": "Prescribe, verify, dispense, reconcile and administer with independent lifecycle transitions.",
    "requirement_refs": [
@@ -3203,7 +3703,7 @@
   },
   {
    "code": "D34",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Corporate, clinical support and patient services",
    "name": "Registration patient access and records",
    "workflow": "Resolve identity, capture referral or appointment and file appropriately scoped correspondence and discharge records.",
    "requirement_refs": [
@@ -3297,12 +3797,28 @@
      "care_settings": [
       "support"
      ]
+    },
+    {
+     "code": "D34-10",
+     "name": "Outpatient department",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient"
+     ]
+    },
+    {
+     "code": "D34-11",
+     "name": "Private and overseas patients",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D35",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Corporate, clinical support and patient services",
    "name": "Hospital operations and quality",
    "workflow": "Maintain operational service nodes, cost allocation, asset and capacity availability, incident and quality worklists.",
    "requirement_refs": [
@@ -3446,12 +3962,36 @@
      "care_settings": [
       "support"
      ]
+    },
+    {
+     "code": "D35-16",
+     "name": "Information governance and freedom of information",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
+    },
+    {
+     "code": "D35-17",
+     "name": "Clinical research and trials",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
+    },
+    {
+     "code": "D35-18",
+     "name": "Education and training centre",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D36",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Community, primary care and public health",
    "name": "Preventive community and home care",
    "workflow": "Coordinate outreach, home visits and scheduled prevention services with a named follow-up owner and versioned reporting.",
    "requirement_refs": [
@@ -3584,7 +4124,7 @@
   },
   {
    "code": "D37",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "Ear nose and throat and audiology",
    "workflow": "ENT accepts referral or emergency consult, books procedures and routes audiology results to the requesting clinician.",
    "requirement_refs": [
@@ -3662,7 +4202,7 @@
   },
   {
    "code": "D38",
-   "division": "Surgery and procedure services",
+   "division": "Surgical specialties",
    "name": "Burns plastic and reconstructive surgery",
    "workflow": "Burns team records total body surface area and fluid plan on admission, schedules theatre and dressing changes, and hands over to rehabilitation.",
    "requirement_refs": [
@@ -3741,7 +4281,7 @@
   },
   {
    "code": "D39",
-   "division": "Mental health",
+   "division": "Mental health and addictions",
    "name": "Mental health and addiction",
    "workflow": "Mental health team records assessment, legal status and risk plan, and coordinates admission, community follow-up or crisis review.",
    "requirement_refs": [
@@ -3866,12 +4406,21 @@
       "outpatient",
       "community"
      ]
+    },
+    {
+     "code": "D39-13",
+     "name": "Learning disability and autism service",
+     "age_policy": "all",
+     "care_settings": [
+      "outpatient",
+      "community"
+     ]
     }
    ]
   },
   {
    "code": "D40",
-   "division": "Medicine and integrated community care",
+   "division": "Medicine and long-term conditions",
    "name": "Tropical and communicable diseases",
    "workflow": "Clinician records a notifiable diagnosis, the isolation decision and contacts. Surveillance reporting is generated and treatment adherence is followed in the community.",
    "requirement_refs": [
@@ -3966,7 +4515,7 @@
   },
   {
    "code": "D41",
-   "division": "Women children and family services",
+   "division": "Women and children",
    "name": "Child nutrition and growth",
    "workflow": "Nutrition team records anthropometry and classification, enrols the child in the appropriate programme and schedules weekly follow-up.",
    "requirement_refs": [
@@ -4024,7 +4573,7 @@
   },
   {
    "code": "D42",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Diagnostics",
    "name": "Clinical genetics and genomic medicine",
    "workflow": "Genetics team accepts referral, records family history and consent, orders genomic tests and releases results with counselling.",
    "requirement_refs": [
@@ -4080,7 +4629,7 @@
   },
   {
    "code": "D43",
-   "division": "Cancer haematology and supportive services",
+   "division": "Cancer and clinical haematology",
    "name": "Radiotherapy and radiation oncology",
    "workflow": "Clinical oncologist approves the plan. Treatment fractions are scheduled, delivered and recorded, and review findings return to the oncology team.",
    "requirement_refs": [
@@ -4135,7 +4684,7 @@
   },
   {
    "code": "D44",
-   "division": "Acute unscheduled and critical care",
+   "division": "Emergency, acute medicine and critical care",
    "name": "Pre-hospital emergency medical services",
    "workflow": "Dispatcher creates the incident, the crew records assessment and treatment en route, and the receiving emergency department accepts the handover.",
    "requirement_refs": [
@@ -4184,12 +4733,20 @@
      "care_settings": [
       "emergency"
      ]
+    },
+    {
+     "code": "D44-05",
+     "name": "Air ambulance",
+     "age_policy": "all",
+     "care_settings": [
+      "emergency"
+     ]
     }
    ]
   },
   {
    "code": "D45",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Corporate, clinical support and patient services",
    "name": "Mortuary forensic and medico-legal services",
    "workflow": "Ward records the death, the doctor certifies it, the mortuary admits the deceased, and release follows identity checks and any legal hold.",
    "requirement_refs": [
@@ -4253,7 +4810,7 @@
   },
   {
    "code": "D46",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Corporate, clinical support and patient services",
    "name": "Occupational and staff health",
    "workflow": "Occupational health records the assessment or exposure, schedules follow-up testing and returns a fitness outcome without clinical detail to the manager.",
    "requirement_refs": [
@@ -4316,7 +4873,7 @@
   },
   {
    "code": "D47",
-   "division": "Diagnostics treatments and shared hospital operations",
+   "division": "Corporate, clinical support and patient services",
    "name": "Blood donor services",
    "workflow": "Donor services register and screen the donor, record the collection and send units to the blood bank for testing and release.",
    "requirement_refs": [
@@ -4365,12 +4922,20 @@
      "care_settings": [
       "support"
      ]
+    },
+    {
+     "code": "D47-05",
+     "name": "Cord blood and stem cell donor registration",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   },
   {
    "code": "D48",
-   "division": "Neurosciences and therapy",
+   "division": "Rehabilitation, therapies and pharmacy",
    "name": "Orthotics prosthetics and mobility aids",
    "workflow": "Rehabilitation refers the patient, the clinician measures and orders the device, then fitting and review are scheduled.",
    "requirement_refs": [
@@ -4425,7 +4990,7 @@
   },
   {
    "code": "D49",
-   "division": "Medicine and integrated community care",
+   "division": "Community, primary care and public health",
    "name": "Virtual wards and telemedicine",
    "workflow": "Clinician admits the patient to a virtual ward, sets monitoring thresholds and reviews alerts. Escalation creates a face-to-face or emergency route.",
    "requirement_refs": [
@@ -4480,7 +5045,7 @@
   },
   {
    "code": "D50",
-   "division": "Patient family and visitor support",
+   "division": "Corporate, clinical support and patient services",
    "name": "Patient family and visitor support",
    "workflow": "Ward or clinic staff refer a patient or family member, or they self-refer. The support team records the request, the outcome and any follow-up.",
    "requirement_refs": [
@@ -4577,20 +5142,38 @@
      "care_settings": [
       "support"
      ]
+    },
+    {
+     "code": "D50-11",
+     "name": "Hospital charity, arts and volunteering",
+     "age_policy": "all",
+     "care_settings": [
+      "support"
+     ]
     }
    ]
   }
  ],
  "crosswalks": {
-  "directory_b": {
-   "source": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/",
-   "snapshot": "2026-11-23",
-   "listings": 170
-  },
   "directory_a": {
    "source": "https://www.kch.nhs.uk/services/services-a-to-z/",
-   "snapshot": "2026-11-23",
-   "listings": 281
+   "snapshot": "2026-12-04",
+   "listings": 282
+  },
+  "directory_b": {
+   "source": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/",
+   "snapshot": "2026-12-04",
+   "listings": 164
+  },
+  "directory_c": {
+   "source": "https://www.bartshealth.nhs.uk/our-services",
+   "snapshot": "2026-12-04",
+   "listings": 207
+  },
+  "directory_d": {
+   "source": "https://mft.nhs.uk/hospitals/",
+   "snapshot": "2026-12-04",
+   "listings": 500
   }
  }
 }

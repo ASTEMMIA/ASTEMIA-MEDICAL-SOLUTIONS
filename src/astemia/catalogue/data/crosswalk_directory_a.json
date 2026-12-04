@@ -1,7 +1,7 @@
 {
  "title": "Directory A of the Astemia Medical Solutions for Integrated Care Records Service services A to Z",
  "source": "https://www.kch.nhs.uk/services/services-a-to-z/",
- "snapshot": "2026-11-23",
+ "snapshot": "2026-12-04",
  "entries": [
   {
    "position": 1,
@@ -1688,6 +1688,12 @@
    "listing": "X-ray, neuro",
    "url": "https://www.kch.nhs.uk/services/services-a-to-z/x-ray-neuro/",
    "service_code": "D31-02"
+  },
+  {
+   "position": 282,
+   "listing": "Optical services",
+   "url": "https://www.kch.nhs.uk/services/services-a-to-z/optical-services/",
+   "service_code": "D16-08"
   }
  ]
 }

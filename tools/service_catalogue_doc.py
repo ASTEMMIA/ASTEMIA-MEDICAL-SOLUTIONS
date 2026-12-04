@@ -4,6 +4,7 @@ uv run python tools/service_catalogue_doc.py
 """
 
 import pathlib
+from typing import Any
 
 from astemia.catalogue import load_catalogue, load_crosswalk
 
@@ -26,8 +27,8 @@ def main() -> None:
         f"* **D01-D36** ({len(spec)} groups, {n_spec} services) are the department groups of",
         "  AMS-002 Annex A15, which assigns every listing of",
         f"  {cat['coverage_template']}",
-        "  to one primary group. Services found only in directory B were added to these",
-        "  groups where they belong.",
+        "  to one primary group. Services found only in the other directories were added to",
+        "  these groups where they belong.",
         f"* **D37-D{len(groups):02d}** ({len(ext)} groups, {n_ext} services) are ASTEMIA extension",
         "  groups: services a comprehensive general hospital and the Nigeria country profile",
         "  need, and D50 for the non-clinical patient, family and visitor support listings.",
@@ -36,9 +37,13 @@ def main() -> None:
         "Pilot scope does not switch a service on: each one is still activated per facility",
         "with a named owner and an approval reference (CAT-05).",
         "",
-        "Both public directories are crosswalked listing by listing to a service (appendices",
-        "below), and tests fail if any listing is unmapped. Listing names become search",
-        "aliases when a tenant provisions the catalogue.",
+        "Departments are organised like a university teaching hospital: broad clinical",
+        "divisions, each of departments, each of specialised sub-departments (the services).",
+        "Provisioning builds the same three levels as organisation units for each tenant.",
+        "",
+        "Four public services A to Z directories are crosswalked listing by listing to a",
+        "service (appendices below), and tests fail if any listing is unmapped. Listing names",
+        "become search aliases when a tenant provisions the catalogue.",
         "",
         "Every service is a template. A tenant provisions it as a draft",
         "(`POST /v1/control/catalogue/provision`) and activates it per facility with a named",
@@ -58,36 +63,40 @@ def main() -> None:
         "diagnostic": "X",
         "support": "S",
     }
-    division = None
+    divisions: dict[str, list[dict[str, Any]]] = {}
     for g in groups:
-        if g["division"] != division:
-            division = g["division"]
-            lines += [f"## {division}", ""]
-        tag = " *(ASTEMIA extension)*" if g["source"] == "astemia-extension" else ""
-        lines += [f"### {g['code']} {g['name']}{tag}", ""]
-        lines += [f"**Workflow** {g['workflow']} {', '.join(g['requirement_refs'])}", ""]
-        lines += [f"**Canonical records** {', '.join(g['canonical_records'])}", ""]
-        lines += [f"**Security checks** {g['security_checks']}", ""]
-        lines += [f"**Acceptance** {g['acceptance']}", ""]
-        if g["directory_a_positions"]:
-            positions = ", ".join(map(str, g["directory_a_positions"]))
-            lines += [f"**Directory A positions** {positions}", ""]
-        lines += ["| Code | Service | Ages | Settings |", "|---|---|---|---|"]
-        for s in g["services"]:
-            settings = " ".join(abbrev[c] for c in s["care_settings"])
-            lines.append(f"| {s['code']} | {s['name']} | {s['age_policy']} | {settings} |")
-        lines.append("")
+        divisions.setdefault(g["division"], []).append(g)
+    lines += [
+        "## Clinical divisions",
+        "",
+        "| Division | Departments | Sub-departments |",
+        "|---|---|---|",
+    ]
+    for name, members in divisions.items():
+        depts = ", ".join(f"{g['code']} {g['name']}" for g in members)
+        count = sum(len(g["services"]) for g in members)
+        lines.append(f"| {name} | {depts} | {count} |")
+    total = sum(len(g["services"]) for g in groups)
+    lines += [
+        f"| **{len(divisions)} divisions** | **{len(groups)} departments** | **{total}** |",
+        "",
+    ]
+    for division, members in divisions.items():
+        lines += [f"## {division}", ""]
+        for g in members:
+            lines += _group(g, abbrev)
     names = {s["code"]: s["name"] for g in groups for s in g["services"]}
-    for key in ("directory_a", "directory_b"):
+    for key in ("directory_a", "directory_b", "directory_c", "directory_d"):
         cw = load_crosswalk(key)
         lines += [
             f"## Appendix: {cw['title']} crosswalk",
             "",
             f"Source {cw['source']}, snapshot {cw['snapshot']}, {len(cw['entries'])} listings.",
             "",
-            "| # | Listing | Service |",
-            "|---|---|---|",
         ]
+        if "form" in cw:
+            lines += [cw["form"], ""]
+        lines += ["| # | Listing | Service |", "|---|---|---|"]
         for e in cw["entries"]:
             listing = e["listing"].replace("|", "/")
             code = e["service_code"]
@@ -95,6 +104,25 @@ def main() -> None:
         lines.append("")
     OUT.write_text("\n".join(lines))
     print(f"wrote {OUT}")
+
+
+def _group(g: dict[str, Any], abbrev: dict[str, str]) -> list[str]:
+    lines: list[str] = []
+    tag = " *(ASTEMIA extension)*" if g["source"] == "astemia-extension" else ""
+    lines += [f"### {g['code']} {g['name']}{tag}", ""]
+    lines += [f"**Workflow** {g['workflow']} {', '.join(g['requirement_refs'])}", ""]
+    lines += [f"**Canonical records** {', '.join(g['canonical_records'])}", ""]
+    lines += [f"**Security checks** {g['security_checks']}", ""]
+    lines += [f"**Acceptance** {g['acceptance']}", ""]
+    if g["directory_a_positions"]:
+        positions = ", ".join(map(str, g["directory_a_positions"]))
+        lines += [f"**Directory A positions** {positions}", ""]
+    lines += ["| Code | Service | Ages | Settings |", "|---|---|---|---|"]
+    for s in g["services"]:
+        settings = " ".join(abbrev[c] for c in s["care_settings"])
+        lines.append(f"| {s['code']} | {s['name']} | {s['age_policy']} | {settings} |")
+    lines.append("")
+    return lines
 
 
 if __name__ == "__main__":

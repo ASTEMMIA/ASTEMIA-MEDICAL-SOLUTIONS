@@ -1,6 +1,7 @@
 """Service catalogue commands and search (AMS-002 Annex A16, CAT-01..05)."""
 
 import re
+import unicodedata
 import uuid
 from typing import Any
 
@@ -35,6 +36,12 @@ from astemia.catalogue import load_catalogue
 from astemia.domain import catalogue as cat
 from astemia.domain.common import DomainError, new_id
 from astemia.domain.events import EventType
+
+
+def _fold(text: str) -> str:
+    """A name as utf8mb4_0900_ai_ci compares it: without case or accents."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
 def _slug(text: str) -> str:
@@ -132,9 +139,14 @@ class Catalogue:
                     )
                     u.session.add(svc)
                     u.session.flush()
-                    aliases = {g.name} | set(listings.get(t.code, ()))
-                    aliases.discard(t.name)
-                    for alias in sorted(aliases):
+                    # One alias per name as the database compares names (case and
+                    # accents ignored): several directories list one service under
+                    # names that differ only so, such as "Infectious diseases".
+                    aliases: dict[str, str] = {}
+                    for name in sorted({g.name} | set(listings.get(t.code, ()))):
+                        aliases.setdefault(_fold(name), name)
+                    aliases.pop(_fold(t.name), None)
+                    for alias in aliases.values():
                         u.session.add(
                             ServiceAlias(id=new_id(), service_id=svc.id, alias=alias, **env)
                         )

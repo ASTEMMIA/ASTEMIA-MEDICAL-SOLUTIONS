@@ -1,9 +1,18 @@
 {
  "title": "Directory B of the Astemia Medical Solutions for Integrated Care Records Service services A to Z",
  "source": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/",
- "snapshot": "2026-11-23",
- "removed_positions": [41, 52],
- "removed": "Two listings were removed from directory B on 27 November 2026. Positions keep the publisher's order, so they are not renumbered.",
+ "snapshot": "2026-12-04",
+ "removed_positions": [
+  47,
+  66,
+  83,
+  142,
+  147,
+  148,
+  166,
+  169
+ ],
+ "removed": "Positions keep the publisher's order and are not renumbered. Positions 41 (Esteem Glasgow) and 52 (Glasgow City Youth Health Service), removed on 27 November 2026, are listed again on 4 December 2026, when positions 47, 66, 83, 142, 147, 148, 166 and 169 were no longer listed. The services they mapped to stay in the catalogue.",
  "entries": [
   {
    "position": 1,
@@ -246,6 +255,12 @@
    "service_code": "D37-01"
   },
   {
+   "position": 41,
+   "listing": "Esteem Glasgow",
+   "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/esteem-glasgow/",
+   "service_code": "D39-07"
+  },
+  {
    "position": 42,
    "listing": "Epilepsy",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/epilepsy/",
@@ -276,12 +291,6 @@
    "service_code": "D50-10"
   },
   {
-   "position": 47,
-   "listing": "Free Condoms",
-   "url": "https://www.freecondoms.scot/",
-   "service_code": "D29-02"
-  },
-  {
    "position": 48,
    "listing": "Family Wellbeing Hub",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/the-family-wellbeing-hub/",
@@ -304,6 +313,12 @@
    "listing": "GIRFEC – Getting it right for every child",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/girfec-getting-it-right-for-every-child/",
    "service_code": "D29-04"
+  },
+  {
+   "position": 52,
+   "listing": "Glasgow City Youth Health Service",
+   "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/glasgow-city-youth-health-service/",
+   "service_code": "D36-08"
   },
   {
    "position": 53,
@@ -382,12 +397,6 @@
    "listing": "Imaging",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/imaging/",
    "service_code": "D30-01"
-  },
-  {
-   "position": 66,
-   "listing": "Infertility Clinic",
-   "url": "https://www.nhsggc.org.uk/your-health/health-services/assisted-conception-service/",
-   "service_code": "D26-05"
   },
   {
    "position": 67,
@@ -484,12 +493,6 @@
    "listing": "Meet your midwife",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/maternity-services/self-referring-to-maternity-services-spa/",
    "service_code": "D25-08"
-  },
-  {
-   "position": 83,
-   "listing": "Microbiology and Virology",
-   "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/microbiology-and-virology/",
-   "service_code": "D32-04"
   },
   {
    "position": 84,
@@ -840,12 +843,6 @@
    "service_code": "D50-01"
   },
   {
-   "position": 142,
-   "listing": "Sandyford",
-   "url": "https://www.sandyford.scot/",
-   "service_code": "D29-01"
-  },
-  {
    "position": 143,
    "listing": "Stop Smoking Support",
    "url": "https://www.nhsggc.scot/your-health/quit-your-way/",
@@ -868,18 +865,6 @@
    "listing": "Shops in Astemia Medical Solutions",
    "url": "https://www.nhsggc.scot/cafes-restaurants-and-shops/",
    "service_code": "D50-10"
-  },
-  {
-   "position": 147,
-   "listing": "Sexual Health Services for under 18s",
-   "url": "https://ypsandyford.scot/",
-   "service_code": "D29-07"
-  },
-  {
-   "position": 148,
-   "listing": "Sexual Assault Response Coordination Service (Archway Glasgow)",
-   "url": "https://archwayglasgow.scot/",
-   "service_code": "D29-03"
   },
   {
    "position": 149,
@@ -984,12 +969,6 @@
    "service_code": "D48-01"
   },
   {
-   "position": 166,
-   "listing": "Weight Management",
-   "url": "https://www.nhsggc.org.uk/weightmanagement",
-   "service_code": "D07-09"
-  },
-  {
    "position": 167,
    "listing": "Weigh to Go",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/weigh-to-go/",
@@ -1000,12 +979,6 @@
    "listing": "West of Scotland Safe Haven",
    "url": "https://www.nhsggc.scot/hospitals-services/services-a-to-z/west-of-scotland-safe-haven/",
    "service_code": "D35-15"
-  },
-  {
-   "position": 169,
-   "listing": "West of Scotland Rape Services",
-   "url": "https://nhswossarc.scot/",
-   "service_code": "D29-03"
   },
   {
    "position": 170,
