@@ -418,7 +418,15 @@ class PatientIndex:
     # -- ICRS 3.2.18-3.2.20: closure --------------------------------------------
 
     @staticmethod
-    def _close(u: Unit, patient: Patient, reason: idn.ClosureReason, exit_date: date) -> None:
+    def _close(
+        u: Unit,
+        patient: Patient,
+        reason: idn.ClosureReason,
+        exit_date: date,
+        decision: Decision | None = None,
+    ) -> None:
+        """Close the record. A migration passes its own decision: loading a
+        person who has died is part of the migration it authorised."""
         _domain(
             lambda: idn.check_closable(
                 patient.status, exit_date, patient.birth_date, u.ctx.now.date()
@@ -437,7 +445,8 @@ class PatientIndex:
             f"closure:{reason.value}",
             {"status": [before, patient.status], "date_of_exit": exit_date.isoformat()},
         )
-        decision = u.authorize("patient:close", patient_id=patient.id)
+        if decision is None:
+            decision = u.authorize("patient:close", patient_id=patient.id)
         event = u.emit(
             EventType.PATIENT_CLOSED,
             "patient",

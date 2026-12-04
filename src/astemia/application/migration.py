@@ -39,6 +39,7 @@ from astemia.adapters.db.models import (
 from astemia.application.commands import create_patient
 from astemia.application.context import RequestContext
 from astemia.application.errors import ApplicationError, Conflict, NotFound
+from astemia.application.patient_index import PatientIndex
 from astemia.application.policy import Decision, PolicyEngine
 from astemia.application.schemas import (
     MigrationBatchOut,
@@ -48,6 +49,7 @@ from astemia.application.schemas import (
     StageBatch,
 )
 from astemia.application.write_path import CommandResult, Unit, WritePath, read_path
+from astemia.domain import identity as idn
 from astemia.domain import migration as mg
 from astemia.domain.common import DomainError, new_id
 from astemia.domain.events import EventType
@@ -301,6 +303,11 @@ class Migration:
                 raise Quarantine("nin_missing", "a migrated person needs their NIN")
             patient = create_patient(u, cmd, author_role="migration", source=(source, key))
             u.session.flush()
+            if person.date_of_death:
+                # A person who has died is loaded as deceased, never as active.
+                died = mg.legacy_date(person.date_of_death, "date of death")
+                PatientIndex._close(u, patient, idn.ClosureReason.DEATH, died, decision)
+                u.session.flush()
             savepoint.commit()
         except Quarantine as q:
             savepoint.rollback()
